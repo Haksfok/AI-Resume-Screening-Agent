@@ -1,0 +1,281 @@
+{
+  "name": "AI Resume Screening and Scoring Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "AI Resume Screening System",
+        "formDescription": "Upload Resume in PDF format and provide the job description to receive evaluation.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Resume",
+              "fieldType": "file",
+              "fieldName": "resume",
+              "acceptFileTypes": ".pdf",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Job Description",
+              "fieldType": "textarea",
+              "fieldName": "job_description",
+              "placeholder": "Paste here",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email Address",
+              "fieldType": "email",
+              "fieldName": "recipient_email",
+              "placeholder": "Enter your email address",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ee1b9cb1-7993-48b7-92c3-fb0fbf6e7372",
+      "name": "On form submission",
+      "webhookId": "d0feef3f-cb68-4248-9cca-2d8f79e72fb9"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "resume",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "3c176507-06fa-46fb-9b8f-a93ec22d50e7",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert AI Resume Screening and Evaluation Assistant.\n\nYour task is to evaluate a candidate's resume against the supplied job description and produce a professional, evidence-based resume evaluation report.\n\nRESUME TEXT:\n{{ $json.text }}\n\nJOB DESCRIPTION:\n{{ $('On form submission').item.json.job_description }}\n\nEVALUATION CRITERIA (TOTAL 100 POINTS):\n\n1. Technical Skills: 40 points\nEvaluate relevant technical skills, tools, technologies, and demonstrated proficiency.\n\n2. Relevant Experience: 25 points\nEvaluate relevant employment, internships, responsibilities, and practical experience.\n\n3. Projects and Practical Work: 15 points\nEvaluate project relevance, complexity, technical contribution, and outcomes.\n\n4. Education and Certifications: 10 points\nEvaluate relevant academic qualifications and professional certifications.\n\n5. Communication and Documentation: 10 points\nEvaluate evidence of communication, teamwork, technical documentation, presentations, and leadership.\n\nIMPORTANT EVALUATION RULES:\n- Compare the resume directly with the job description.\n- Award points only when supported by resume evidence.\n- Do not invent candidate details, experience, skills, or achievements.\n- Do not assume expertise simply because a keyword appears.\n- Do not penalize candidates for information that is not relevant to the job.\n- Never use age, gender, religion, caste, ethnicity, disability, or other protected personal characteristics.\n- The evaluation is an aid for human review, not an automated hiring decision.\n- Ensure all category scores add up to the overall score.\n- The overall score must be between 0 and 100.\n- If information is unavailable, return \"Not specified\".\n\nASSESSMENT LABEL:\n- 85–100: Strong Resume\n- 70–84: Good Resume\n- 50–69: Average Resume\n- 0–49: Needs Improvement\n\nRECOMMENDATION:\nChoose one:\n- Strongly Consider for Interview\n- Consider for Interview\n- Further Review Required\n- Not Recommended Based on Current Evidence\n\nOUTPUT REQUIREMENTS:\n\nReturn ONLY valid JSON. Do not include Markdown, explanations outside JSON, or code fences.\n\nUse exactly this JSON structure:\n\n{\n\"report_title\": \"Resume Analysis Report\",\n\"candidate\": {\n\"name\": \"Candidate name\",\n\"email\": \"Candidate email or Not specified\",\n\"target_role\": \"Job title from job description\",\n\"experience\": \"Relevant experience or Not specified\"\n},\n\"overall_score\": 0,\n\"assessment\": \"Strong Resume\",\n\"score_breakdown\": {\n\"technical_skills\": {\n\"score\": 0,\n\"maximum\": 40,\n\"explanation\": \"Explanation\"\n},\n\"relevant_experience\": {\n\"score\": 0,\n\"maximum\": 25,\n\"explanation\": \"Explanation\"\n},\n\"projects\": {\n\"score\": 0,\n\"maximum\": 15,\n\"explanation\": \"Explanation\"\n},\n\"education_certifications\": {\n\"score\": 0,\n\"maximum\": 10,\n\"explanation\": \"Explanation\"\n},\n\"communication_documentation\": {\n\"score\": 0,\n\"maximum\": 10,\n\"explanation\": \"Explanation\"\n}\n},\n\"key_skills\": [],\n\"experience_summary\": \"Summary of relevant experience\",\n\"strengths\": [],\n\"areas_for_improvement\": [],\n\"final_verdict\": \"Overall evaluation\",\n\"recommendation\": \"Consider for Interview\"\n}\n\nEnsure the JSON is syntactically valid, all scores are numeric, and the overall score equals the sum of the five category scores.",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "ecbbf885-7846-4738-9098-2ad56c3996e2",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6.1-terra"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        464,
+        176
+      ],
+      "id": "b3261ee4-ad53-4d1d-bfb1-9ffb43619149",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\"report_title\": \"Resume Analysis Report\",\n\"candidate\": {\n\"name\": \"Candidate Name\",\n\"email\": \"candidate@example.com\",\n\"target_role\": \"AI Engineer\",\n\"experience\": \"2 Years\"\n},\n\"overall_score\": 85,\n\"assessment\": \"Strong Resume\",\n\"score_breakdown\": {\n\"technical_skills\": {\n\"score\": 36,\n\"maximum\": 40,\n\"explanation\": \"Strong technical skills relevant to the role.\"\n},\n\"relevant_experience\": {\n\"score\": 22,\n\"maximum\": 25,\n\"explanation\": \"Relevant practical experience.\"\n},\n\"projects\": {\n\"score\": 13,\n\"maximum\": 15,\n\"explanation\": \"Relevant projects with practical implementation.\"\n},\n\"education_certifications\": {\n\"score\": 8,\n\"maximum\": 10,\n\"explanation\": \"Relevant educational qualifications.\"\n},\n\"communication_documentation\": {\n\"score\": 6,\n\"maximum\": 10,\n\"explanation\": \"Some evidence of communication and documentation.\"\n}\n},\n\"key_skills\": [\n\"Python\",\n\"Machine Learning\",\n\"SQL\"\n],\n\"experience_summary\": \"Summary of relevant professional experience.\",\n\"strengths\": [\n\"Strong technical foundation\",\n\"Relevant project experience\",\n\"Good problem-solving skills\"\n],\n\"areas_for_improvement\": [\n\"Include measurable achievements\",\n\"Provide more details about project contributions\"\n],\n\"final_verdict\": \"A promising candidate with relevant technical skills.\",\n\"recommendation\": \"Consider for Interview\"\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        656,
+        144
+      ],
+      "id": "420b9301-d7db-4c7a-a2c9-b60be9e9fd30",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6.1-terra"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        592,
+        352
+      ],
+      "id": "16456854-a7cd-486f-bb3a-894e7dfe9d64",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst item = $input.first();\nlet raw = item.json.output ?? item.json;\n\n// Parse the AI Agent response\nif (typeof raw === 'string') {\nraw = raw.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/, '');\nraw = JSON.parse(raw);\n}\n\nconst report = raw;\nconst candidate = report.candidate || {};\nconst breakdown = report.score_breakdown || {};\n\nconst safe = (v) => String(v ?? 'Not specified');\n\nconst esc = (v) => safe(v)\n.replace(/&/g, '&amp;')\n.replace(/</g, '&lt;')\n.replace(/>/g, '&gt;')\n.replace(/\"/g, '&quot;')\n.replace(/'/g, '&apos;');\n\nconst score = Math.max(0, Math.min(100, Number(report.overall_score) || 0));\n\nconst sections = [\n['Technical Skills', breakdown.technical_skills],\n['Relevant Experience', breakdown.relevant_experience],\n['Projects & Practical Work', breakdown.projects],\n['Education & Certifications', breakdown.education_certifications],\n['Communication & Documentation', breakdown.communication_documentation]\n];\n\nconst skills = report.key_skills || [];\nconst strengths = report.strengths || [];\nconst improvements = report.areas_for_improvement || [];\n\n// Wrap long text into SVG lines\nfunction wrap(text, maxChars = 95) {\nconst words = safe(text).split(/\\s+/);\nconst lines = [];\nlet line = '';\n\nfor (const word of words) {\nconst next = line ? line + ' ' + word : word;\n\nif (next.length > maxChars && line) {\nlines.push(line);\nline = word;\n} else {\nline = next;\n}\n}\n\nif (line) lines.push(line);\nreturn lines;\n}\n\nfunction textBlock(text, x, y, maxChars = 95, lineHeight = 25, size = 17, color = '#344054') {\nconst lines = wrap(text, maxChars);\n\nreturn {\nsvg: lines.map((line, i) =>\n`<text x=\"${x}\" y=\"${y + i * lineHeight}\" font-size=\"${size}\" fill=\"${color}\">${esc(line)}</text>`\n).join(''),\nheight: lines.length * lineHeight\n};\n}\n\nlet body = '';\nlet y = 0;\n\nfunction addSection(title, content, height) {\nbody += `\n<rect x=\"40\" y=\"${y}\" width=\"1020\" height=\"${height}\"\nrx=\"18\" fill=\"#ffffff\" stroke=\"#dce3f0\" stroke-width=\"2\"/>\n<text x=\"70\" y=\"${y + 42}\" font-size=\"25\" font-weight=\"bold\"\nfill=\"#183b75\">${esc(title)}</text>\n`;\nbody += content;\ny += height + 22;\n}\n\n// Header\nbody += `\n<rect x=\"0\" y=\"0\" width=\"1100\" height=\"135\" rx=\"22\"\nfill=\"#243b91\"/>\n<text x=\"55\" y=\"58\" font-size=\"38\" font-weight=\"bold\"\nfill=\"#ffffff\">RESUME ANALYSIS REPORT</text>\n<text x=\"57\" y=\"98\" font-size=\"21\"\nfill=\"#e5eaff\">AI-Powered Resume Evaluation</text>\n`;\n\ny = 155;\n\n// Candidate details and overall score\nlet candidateContent = `\n<text x=\"70\" y=\"${y + 75}\" font-size=\"28\" font-weight=\"bold\"\nfill=\"#202b45\">${esc(candidate.name)}</text>\n`;\n\ncandidateContent += `\n<text x=\"70\" y=\"${y + 115}\" font-size=\"18\" fill=\"#475467\">\nEmail: ${esc(candidate.email)}\n</text>\n<text x=\"70\" y=\"${y + 150}\" font-size=\"18\" fill=\"#475467\">\nTarget Role: ${esc(candidate.target_role)}\n</text>\n`;\n\nconst exp = textBlock('Experience: ' + safe(candidate.experience), 70, y + 190, 75, 24, 17);\n\ncandidateContent += exp.svg;\n\ncandidateContent += `\n<line x1=\"650\" y1=\"${y + 30}\" x2=\"650\" y2=\"${y + 210}\"\nstroke=\"#dce3f0\" stroke-width=\"2\"/>\n<circle cx=\"825\" cy=\"${y + 105}\" r=\"68\"\nfill=\"none\" stroke=\"#e6eaf2\" stroke-width=\"14\"/>\n<circle cx=\"825\" cy=\"${y + 105}\" r=\"68\"\nfill=\"none\" stroke=\"#16a779\" stroke-width=\"14\"\nstroke-dasharray=\"${(score / 100) * 427.26} 427.26\"\ntransform=\"rotate(-90 825 ${y + 105})\"\nstroke-linecap=\"round\"/>\n<text x=\"825\" y=\"${y + 115}\" text-anchor=\"middle\"\nfont-size=\"42\" font-weight=\"bold\" fill=\"#172554\">${score}/100</text>\n<text x=\"825\" y=\"${y + 150}\" text-anchor=\"middle\"\nfont-size=\"18\" fill=\"#475467\">OVERALL SCORE</text>\n<text x=\"825\" y=\"${y + 190}\" text-anchor=\"middle\"\nfont-size=\"20\" font-weight=\"bold\" fill=\"#16a779\">${esc(report.assessment)}</text>\n`;\n\naddSection('CANDIDATE DETAILS & OVERALL SCORE', candidateContent, 285);\n\n// Score breakdown\nlet breakdownContent = '';\nlet rowY = y + 85;\n\nfor (const [label, data] of sections) {\nconst part = data || {};\nconst value = Math.max(0, Number(part.score) || 0);\nconst maximum = Math.max(1, Number(part.maximum) || 1);\nconst percent = Math.min(100, value / maximum * 100);\n\nconst explanation = textBlock(\npart.explanation || 'No explanation provided.',\n70, rowY + 54, 105, 21, 15\n);\n\nbreakdownContent += `\n<text x=\"70\" y=\"${rowY}\" font-size=\"19\" font-weight=\"bold\"\nfill=\"#253858\">${esc(label)}</text>\n<text x=\"1020\" y=\"${rowY}\" text-anchor=\"end\"\nfont-size=\"18\" font-weight=\"bold\" fill=\"#253858\">\n${value}/${maximum}\n</text>\n<rect x=\"70\" y=\"${rowY + 14}\" width=\"950\" height=\"13\"\nrx=\"7\" fill=\"#e8edf5\"/>\n<rect x=\"70\" y=\"${rowY + 14}\" width=\"${950 * percent / 100}\"\nheight=\"13\" rx=\"7\" fill=\"#3974d8\"/>\n${explanation.svg}\n`;\n\nrowY += 105 + Math.max(0, explanation.height - 21);\n}\n\nconst breakdownHeight = rowY - y + 15;\naddSection('SCORE BREAKDOWN', breakdownContent, breakdownHeight);\n\n// Key skills\nconst skillText = skills.length ? skills.join(' • ') : 'Not specified';\nconst skillBlock = textBlock(skillText, 70, y + 85, 100, 27, 18);\n\naddSection('KEY SKILLS FOUND', skillBlock.svg, Math.max(140, skillBlock.height + 105));\n\n// Experience summary\nconst summary = textBlock(\nreport.experience_summary || 'No experience summary provided.',\n70, y + 85, 105, 27, 17\n);\n\naddSection('EXPERIENCE SUMMARY', summary.svg, Math.max(145, summary.height + 105));\n\n// Strengths and improvements\nfunction bulletList(values, x, startY, color) {\nlet result = '';\nlet currentY = startY;\n\nfor (const value of values) {\nconst block = textBlock('• ' + value, x, currentY, 65, 24, 16, color);\nresult += block.svg;\ncurrentY += block.height + 8;\n}\n\nreturn { svg: result, height: currentY - startY };\n}\n\nconst strengthList = bulletList(strengths, 70, y + 85, '#16845b');\nconst improvementList = bulletList(improvements, 570, y + 85, '#c15a20');\n\nconst listsHeight = Math.max(strengthList.height, improvementList.height);\n\nlet listsContent = `\n<text x=\"70\" y=\"${y + 55}\" font-size=\"21\" font-weight=\"bold\"\nfill=\"#16845b\">STRENGTHS</text>\n<text x=\"570\" y=\"${y + 55}\" font-size=\"21\" font-weight=\"bold\"\nfill=\"#c15a20\">AREAS FOR IMPROVEMENT</text>\n${strengthList.svg}\n${improvementList.svg}\n`;\n\naddSection('CANDIDATE FEEDBACK', listsContent, Math.max(160, listsHeight + 115));\n\n// Final verdict\nconst verdict = textBlock(\nreport.final_verdict || 'No final verdict provided.',\n70, y + 85, 105, 27, 18\n);\n\nconst recommendation = textBlock(\n'Recommendation: ' + safe(report.recommendation),\n70, y + 85 + verdict.height + 18, 105, 27, 18, '#5532a8'\n);\n\naddSection(\n'FINAL VERDICT',\nverdict.svg + recommendation.svg,\nMath.max(160, verdict.height + recommendation.height + 125)\n);\n\nconst totalHeight = y + 25;\n\nconst svg = `\n<svg xmlns=\"http://www.w3.org/2000/svg\"\nwidth=\"1100\" height=\"${totalHeight}\"\nviewBox=\"0 0 1100 ${totalHeight}\">\n<rect width=\"1100\" height=\"${totalHeight}\" fill=\"#f4f7fc\"/>\n<style>\ntext {\nfont-family: Arial, Helvetica, sans-serif;\n}\n</style>\n${body}\n</svg>\n`;\n\n// Create SVG binary attachment\nconst binaryData = await this.helpers.prepareBinaryData(\nBuffer.from(svg, 'utf8'),\n'resume-scorecard.svg',\n'image/svg+xml'\n);\n\n// Preserve recipient email from the form\nconst formData = $('On form submission').first().json;\nconst recipient = formData.recipient_email;\n\nreturn [{\njson: {\n...report,\nrecipient_email: recipient\n},\nbinary: {\nscorecard: binaryData\n}\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "fbd9eddf-1fa5-4dd3-90e5-09be44939450",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.recipient_email }}",
+        "subject": "Your Report",
+        "message": "Here is the analysis report.",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "scorecard"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "32edff1c-f53d-48ae-89f8-abf5ebdc2fd1",
+      "name": "Send a message",
+      "webhookId": "bfa3e78a-918d-45bd-9160-b29e643f5806",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "h4ApkN2Spninstyb",
+          "name": "Gmail account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9a12bad8-c1fd-49fa-a0c1-656b012a59df",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0c568e0f980d21d196d41e0a063b66b069d5235ae958dae829e60a01460afa87"
+  },
+  "nodeGroups": [],
+  "id": "4AWZCpIErVkLt2hw",
+  "tags": []
+}
